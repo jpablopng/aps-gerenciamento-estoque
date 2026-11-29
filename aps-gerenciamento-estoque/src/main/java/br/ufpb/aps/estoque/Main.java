@@ -6,14 +6,7 @@ import br.ufpb.aps.estoque.repository.memoria.EstoqueEmMemoria;
 import br.ufpb.aps.estoque.service.EstoqueFacade;
 import br.ufpb.aps.estoque.service.ReposicaoAteNivelAlvo;
 
-/**
- * Ponto de entrada da aplicação.
- *
- * Regra do projeto: o Main só cria e conecta os componentes
- * (repositórios, serviços e controllers). Nenhuma regra de negócio fica aqui.
- */
 public class Main {
-
     public static void main(String[] args) {
         System.out.println("Gerenciamento de Estoque | APS 2026.2 | Grupo 01");
 

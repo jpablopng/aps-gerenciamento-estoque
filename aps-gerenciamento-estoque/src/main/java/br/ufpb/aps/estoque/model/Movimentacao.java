@@ -3,7 +3,6 @@ package br.ufpb.aps.estoque.model;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/** Registro de uma operação no estoque, com o saldo logo depois dela. */
 public record Movimentacao(
         long id,
         String produtoCodigo,
@@ -13,7 +12,6 @@ public record Movimentacao(
         LocalDateTime dataHora,
         Quantidade fisicoApos,
         Quantidade disponivelApos) {
-
     public Movimentacao {
         Objects.requireNonNull(produtoCodigo);
         Objects.requireNonNull(tipo);

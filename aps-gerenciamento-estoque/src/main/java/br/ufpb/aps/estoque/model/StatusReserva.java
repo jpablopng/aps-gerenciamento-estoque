@@ -1,6 +1,5 @@
 package br.ufpb.aps.estoque.model;
 
-/** Ciclo de vida da reserva: ATIVA vira CONFIRMADA ou CANCELADA, e daí não muda mais. */
 public enum StatusReserva {
     ATIVA("ativa"),
     CONFIRMADA("confirmada"),

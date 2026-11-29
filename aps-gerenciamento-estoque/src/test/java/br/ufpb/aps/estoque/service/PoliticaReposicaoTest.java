@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PoliticaReposicaoTest {
-
     private final Produto produto = new Produto("P1", "Teclado", Quantidade.de(3));
 
     private static SaldoEstoque disponivel(int valor) {

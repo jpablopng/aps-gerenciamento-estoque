@@ -4,9 +4,7 @@ import br.ufpb.aps.estoque.model.Produto;
 import br.ufpb.aps.estoque.model.Quantidade;
 import br.ufpb.aps.estoque.model.SaldoEstoque;
 
-/** Compra em lotes fechados, na menor quantidade de lotes que passa do mínimo. Ex.: lote 12, mínimo 3, disponível 1: compra 12. */
 public final class ReposicaoPorLoteFixo implements PoliticaReposicao {
-
     private final int tamanhoLote;
 
     public ReposicaoPorLoteFixo(int tamanhoLote) {

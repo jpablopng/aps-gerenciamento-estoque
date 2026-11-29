@@ -1,8 +1,6 @@
 package br.ufpb.aps.estoque.model;
 
-/** Quem está operando o sistema e com qual perfil. */
 public record Usuario(String nome, Perfil perfil) {
-
     public Usuario {
         if (nome == null || nome.isBlank()) {
             throw new RegraNegocioException("O nome do usuário é obrigatório.");

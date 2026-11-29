@@ -9,9 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** Decorator usado na demonstração e nos testes: faz a próxima gravação de movimentação falhar. */
 public class EstoqueRepositoryComFalha implements EstoqueRepository {
-
     private final EstoqueRepository real;
     private boolean falharNaProximaMovimentacao;
 
@@ -49,7 +47,6 @@ public class EstoqueRepositoryComFalha implements EstoqueRepository {
     }
 
     private final class TransacaoQueFalha implements Transacao {
-
         private final Transacao tx;
 
         private TransacaoQueFalha(Transacao tx) {

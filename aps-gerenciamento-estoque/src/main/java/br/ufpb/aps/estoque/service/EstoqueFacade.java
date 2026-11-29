@@ -9,7 +9,6 @@ import br.ufpb.aps.estoque.repository.EstoqueRepository;
 import java.util.List;
 
 public class EstoqueFacade {
-
     private final EstoqueService servico;
 
     public EstoqueFacade(EstoqueRepository repositorio, PoliticaReposicao politica,

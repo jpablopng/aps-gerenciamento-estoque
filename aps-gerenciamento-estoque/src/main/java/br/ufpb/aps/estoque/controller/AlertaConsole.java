@@ -5,9 +5,7 @@ import br.ufpb.aps.estoque.service.AlertaEstoqueListener;
 
 import java.io.PrintStream;
 
-/** Mostra no console os alertas de estoque mínimo (ouvinte do Observer). */
 public class AlertaConsole implements AlertaEstoqueListener {
-
     private final PrintStream saida;
 
     public AlertaConsole(PrintStream saida) {

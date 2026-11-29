@@ -19,12 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Casos de uso do estoque. Antes de cada operação confere se o perfil do usuário permite;
- * depois altera saldo e movimentação numa única transação e confere o estoque mínimo.
- */
 public class EstoqueService {
-
     private final EstoqueRepository repositorio;
     private final Clock relogio;
     private final List<AlertaEstoqueListener> ouvintes = new CopyOnWriteArrayList<>();
@@ -44,7 +39,6 @@ public class EstoqueService {
         ouvintes.add(Objects.requireNonNull(ouvinte));
     }
 
-    /** Só o Gerente troca a política de reposição. */
     public void trocarPoliticaReposicao(Usuario usuario, PoliticaReposicao nova) {
         exigirPermissao(usuario, Permissao.TROCAR_POLITICA_REPOSICAO);
         this.politicaReposicao = Objects.requireNonNull(nova);
@@ -54,7 +48,6 @@ public class EstoqueService {
         return politicaReposicao;
     }
 
-    /** Só o Gerente cadastra produto. */
     public Produto cadastrarProduto(Usuario usuario, String codigo, String nome, int estoqueMinimo) {
         exigirPermissao(usuario, Permissao.CADASTRAR_PRODUTO);
         if (estoqueMinimo < 0) {
@@ -72,7 +65,6 @@ public class EstoqueService {
         });
     }
 
-    /** Entrada de mercadoria: aumenta o estoque físico e o disponível. */
     public Movimentacao registrarEntrada(Usuario usuario, String codigoProduto, int quantidade) {
         exigirPermissao(usuario, Permissao.REGISTRAR_ENTRADA);
         Quantidade q = quantidadePositiva(quantidade);
@@ -85,7 +77,6 @@ public class EstoqueService {
         return mov;
     }
 
-    /** Reserva: separa parte do disponível. Recusa se pedir mais que o disponível. */
     public Reserva reservar(Usuario usuario, String codigoProduto, int quantidade) {
         exigirPermissao(usuario, Permissao.RESERVAR);
         Quantidade q = quantidadePositiva(quantidade);
@@ -101,10 +92,6 @@ public class EstoqueService {
         return reserva;
     }
 
-    /**
-     * Confirma a reserva: a quantidade sai do estoque físico (é uma saída). Uma reserva só pode
-     * ser confirmada uma vez; a segunda tentativa é recusada sem alterar nada.
-     */
     public Movimentacao confirmarReserva(Usuario usuario, long reservaId) {
         exigirPermissao(usuario, Permissao.REGISTRAR_SAIDA);
         Movimentacao mov = repositorio.emTransacao(tx -> {
@@ -119,7 +106,6 @@ public class EstoqueService {
         return mov;
     }
 
-    /** Cancela a reserva e devolve a quantidade ao disponível. */
     public Movimentacao cancelarReserva(Usuario usuario, long reservaId) {
         exigirPermissao(usuario, Permissao.RESERVAR);
         Movimentacao mov = repositorio.emTransacao(tx -> {
@@ -134,7 +120,6 @@ public class EstoqueService {
         return mov;
     }
 
-    /** Saída sem reserva prévia. Recusa se pedir mais que o disponível. */
     public Movimentacao registrarSaida(Usuario usuario, String codigoProduto, int quantidade) {
         exigirPermissao(usuario, Permissao.REGISTRAR_SAIDA);
         Quantidade q = quantidadePositiva(quantidade);
@@ -156,7 +141,6 @@ public class EstoqueService {
         return repositorio.movimentacoesDo(codigoProduto);
     }
 
-    /** Recusa a operação antes de qualquer validação ou gravação se o perfil não permitir. */
     private static void exigirPermissao(Usuario usuario, Permissao permissao) {
         if (usuario == null) {
             throw new AcessoNegadoException("Nenhum usuário identificado. Entre no sistema para "

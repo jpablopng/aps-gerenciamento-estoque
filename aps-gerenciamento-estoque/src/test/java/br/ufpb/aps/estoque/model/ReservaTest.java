@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReservaTest {
-
     private final Reserva ativa = Reserva.nova(1, "P1", Quantidade.de(2), LocalDateTime.of(2026, 11, 23, 10, 0));
 
     @Test

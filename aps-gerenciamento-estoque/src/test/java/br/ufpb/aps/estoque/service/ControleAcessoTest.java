@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ControleAcessoTest {
-
     private static final String P = "MON-24";
 
     private final Usuario operador = new Usuario("Carlos", Perfil.OPERADOR);
@@ -30,8 +29,6 @@ class ControleAcessoTest {
         estoque = new EstoqueService(repositorio, new ReposicaoAteNivelAlvo(2));
         estoque.cadastrarProduto(gerente, P, "Monitor", 3);
     }
-
-    // Perfis
 
     @Test
     @DisplayName("Operador pode entrada, reserva e saída, e só isso")
@@ -51,8 +48,6 @@ class ControleAcessoTest {
         }
     }
 
-    // Operador: permitido
-
     @Test
     @DisplayName("Operador registra entrada, reserva, confirma, cancela e dá saída")
     void operadorFazOperacoesDoDiaADia() {
@@ -66,8 +61,6 @@ class ControleAcessoTest {
         assertEquals(Quantidade.de(5), estoque.saldo(P).fisico());
         assertEquals(Quantidade.de(5), estoque.saldo(P).disponivel());
     }
-
-    // Operador: acesso negado
 
     @Test
     @DisplayName("Operador não cadastra produto e nada é gravado")
@@ -97,8 +90,6 @@ class ControleAcessoTest {
                 () -> estoque.cadastrarProduto(operador, "TEC-01", "Teclado", -1));
     }
 
-    // Gerente
-
     @Test
     @DisplayName("Gerente cadastra produto e troca a política")
     void gerenteFazTudo() {
@@ -120,8 +111,6 @@ class ControleAcessoTest {
 
         assertEquals(Quantidade.de(2), estoque.saldo(P).fisico());
     }
-
-    // Sem usuário
 
     @Test
     @DisplayName("Operação sem usuário é recusada e não altera o estoque")

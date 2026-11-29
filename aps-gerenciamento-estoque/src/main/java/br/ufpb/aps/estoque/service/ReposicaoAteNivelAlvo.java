@@ -4,9 +4,7 @@ import br.ufpb.aps.estoque.model.Produto;
 import br.ufpb.aps.estoque.model.Quantidade;
 import br.ufpb.aps.estoque.model.SaldoEstoque;
 
-/** Repõe até o disponível chegar a um múltiplo do estoque mínimo. Ex.: mínimo 3, multiplicador 2, disponível 2: compra 4. */
 public final class ReposicaoAteNivelAlvo implements PoliticaReposicao {
-
     private final int multiplicador;
 
     public ReposicaoAteNivelAlvo(int multiplicador) {

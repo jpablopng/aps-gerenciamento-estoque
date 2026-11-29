@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SaldoEstoqueTest {
-
     private static Quantidade q(int valor) {
         return Quantidade.de(valor);
     }

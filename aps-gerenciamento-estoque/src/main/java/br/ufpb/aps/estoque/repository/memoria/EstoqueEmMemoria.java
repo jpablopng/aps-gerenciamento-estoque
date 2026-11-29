@@ -14,9 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** Repositório em memória: as gravações ficam num rascunho e só valem se a operação terminar sem erro. */
 public class EstoqueEmMemoria implements EstoqueRepository {
-
     private final Map<String, Produto> produtos = new HashMap<>();
     private final Map<String, SaldoEstoque> saldos = new HashMap<>();
     private final Map<Long, Reserva> reservas = new HashMap<>();
@@ -55,7 +53,6 @@ public class EstoqueEmMemoria implements EstoqueRepository {
     }
 
     private final class Rascunho implements Transacao {
-
         private final Map<String, Produto> novosProdutos = new HashMap<>();
         private final Map<String, SaldoEstoque> novosSaldos = new HashMap<>();
         private final Map<Long, Reserva> novasReservas = new HashMap<>();
@@ -108,7 +105,6 @@ public class EstoqueEmMemoria implements EstoqueRepository {
             novasMovimentacoes.add(movimentacao);
         }
 
-        /** Copia tudo de uma vez para os dados de verdade. Nenhum passo aqui pode falhar. */
         private void confirmar() {
             produtos.putAll(novosProdutos);
             saldos.putAll(novosSaldos);
