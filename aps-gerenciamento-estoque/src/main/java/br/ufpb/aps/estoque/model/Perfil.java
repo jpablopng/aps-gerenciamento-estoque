@@ -3,7 +3,9 @@ package br.ufpb.aps.estoque.model;
 import java.util.EnumSet;
 import java.util.Set;
 
+/** Perfis de acesso. O Gerente pode tudo o que o Operador pode, e mais o cadastro e a política de reposição. */
 public enum Perfil {
+
     OPERADOR("Operador"),
     GERENTE("Gerente");
 

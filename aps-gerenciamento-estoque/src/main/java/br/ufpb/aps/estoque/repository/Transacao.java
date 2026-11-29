@@ -7,7 +7,9 @@ import br.ufpb.aps.estoque.model.SaldoEstoque;
 
 import java.util.Optional;
 
+/** Leituras e escritas de uma transação. As leituras já enxergam o que foi gravado nela. */
 public interface Transacao {
+
     Optional<Produto> buscarProduto(String codigo);
 
     Optional<SaldoEstoque> buscarSaldo(String codigo);

@@ -2,7 +2,9 @@ package br.ufpb.aps.estoque.model;
 
 import java.util.Objects;
 
+/** Saldo de um produto: físico, reservado e disponível (físico menos reservado). Imutável. */
 public final class SaldoEstoque {
+
     private final String produtoCodigo;
     private final Quantidade fisico;
     private final Quantidade reservado;
@@ -40,23 +42,28 @@ public final class SaldoEstoque {
         return fisico.subtrair(reservado);
     }
 
+    /** Entrada de mercadoria: aumenta o físico. */
     public SaldoEstoque comEntrada(Quantidade quantidade) {
         return new SaldoEstoque(produtoCodigo, fisico.somar(quantidade), reservado);
     }
 
+    /** Reserva: separa parte do disponível. O físico não muda. */
     public SaldoEstoque comReserva(Quantidade quantidade) {
         exigirDisponivel(quantidade, "reservar");
         return new SaldoEstoque(produtoCodigo, fisico, reservado.somar(quantidade));
     }
 
+    /** Cancelamento de reserva: devolve a quantidade ao disponível. */
     public SaldoEstoque semReserva(Quantidade quantidade) {
         return new SaldoEstoque(produtoCodigo, fisico, reservado.subtrair(quantidade));
     }
 
+    /** Saída de uma reserva confirmada: sai do físico e deixa de estar reservada. */
     public SaldoEstoque comSaidaDaReserva(Quantidade quantidade) {
         return new SaldoEstoque(produtoCodigo, fisico.subtrair(quantidade), reservado.subtrair(quantidade));
     }
 
+    /** Saída sem reserva prévia: só pode usar o que está disponível. */
     public SaldoEstoque comSaidaDireta(Quantidade quantidade) {
         exigirDisponivel(quantidade, "retirar");
         return new SaldoEstoque(produtoCodigo, fisico.subtrair(quantidade), reservado);

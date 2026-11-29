@@ -2,7 +2,9 @@ package br.ufpb.aps.estoque.model;
 
 import java.util.Objects;
 
+/** Produto controlado no estoque. Identificado pelo código. */
 public final class Produto {
+
     private final String codigo;
     private final String nome;
     private final Quantidade estoqueMinimo;

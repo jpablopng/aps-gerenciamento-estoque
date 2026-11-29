@@ -25,6 +25,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EstoqueServiceTest {
+
     private static final String P = "MON-24";
 
     private final Usuario gerente = new Usuario("Gerente", Perfil.GERENTE);
@@ -34,8 +35,11 @@ class EstoqueServiceTest {
     private EstoqueService estoque;
     private List<AlertaEstoque> alertas;
 
-    // O serviço lê o relógio depois de salvar o saldo e antes de registrar a movimentação,
-    // então a falha acontece no meio da operação.
+    /**
+     * Relógio de teste que pode ser mandado falhar. O serviço consulta o relógio
+     * DEPOIS de salvar o saldo na transação e ANTES de registrar a movimentação,
+     * então a falha cai exatamente no meio da operação.
+     */
     private static final class RelogioQueFalha extends Clock {
         private final Clock real = Clock.fixed(Instant.parse("2026-11-23T13:00:00Z"), ZoneId.of("America/Sao_Paulo"));
         private boolean falhar;
@@ -77,6 +81,8 @@ class EstoqueServiceTest {
         return estoque.saldo(P);
     }
 
+    // Entrada
+
     @Test
     @DisplayName("Entrada soma ao físico e ao disponível e registra a movimentação")
     void entrada() {
@@ -107,6 +113,8 @@ class EstoqueServiceTest {
     void produtoDuplicado() {
         assertThrows(RegraNegocioException.class, () -> estoque.cadastrarProduto(gerente, P, "Outro", 1));
     }
+
+    // Reserva e saída
 
     @Test
     @DisplayName("Reserva reduz o disponível sem mexer no físico")
@@ -188,6 +196,8 @@ class EstoqueServiceTest {
         assertThrows(RegraNegocioException.class, () -> estoque.confirmarReserva(gerente, 99));
     }
 
+    // Alerta e política
+
     @Test
     @DisplayName("Alerta quando o disponível chega ao estoque mínimo, com sugestão da política")
     void alertaAoAtingirMinimo() {
@@ -227,6 +237,8 @@ class EstoqueServiceTest {
         assertEquals(q(12), alerta.reposicaoSugerida());
         assertEquals("comprar em lotes de 12", alerta.criterio());
     }
+
+    // Atomicidade
 
     @Test
     @DisplayName("Falha no meio da entrada desfaz tudo (saldo e movimentação)")

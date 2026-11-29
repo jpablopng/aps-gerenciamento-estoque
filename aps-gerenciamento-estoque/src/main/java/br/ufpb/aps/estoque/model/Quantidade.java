@@ -1,6 +1,13 @@
 package br.ufpb.aps.estoque.model;
 
+/**
+ * Objeto de valor que representa uma quantidade de itens em estoque.
+ *
+ * Invariante: nunca é negativa. Operações que deixariam o valor negativo
+ * são rejeitadas, o que ajuda a impedir saída ou reserva acima do disponível.
+ */
 public final class Quantidade {
+
     public static final Quantidade ZERO = new Quantidade(0);
 
     private final int valor;

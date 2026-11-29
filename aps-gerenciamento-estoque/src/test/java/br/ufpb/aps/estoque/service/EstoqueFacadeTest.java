@@ -15,6 +15,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EstoqueFacadeTest {
+
     private static final String P = "MON-24";
 
     private final Usuario operador = new Usuario("Carlos", Perfil.OPERADOR);

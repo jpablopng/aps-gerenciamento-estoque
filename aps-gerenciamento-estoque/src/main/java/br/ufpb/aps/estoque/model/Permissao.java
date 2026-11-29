@@ -1,6 +1,8 @@
 package br.ufpb.aps.estoque.model;
 
+/** Ações do estoque que dependem do perfil do usuário. */
 public enum Permissao {
+
     REGISTRAR_ENTRADA("registrar entrada de mercadoria"),
     RESERVAR("reservar ou cancelar reserva"),
     REGISTRAR_SAIDA("registrar saída"),

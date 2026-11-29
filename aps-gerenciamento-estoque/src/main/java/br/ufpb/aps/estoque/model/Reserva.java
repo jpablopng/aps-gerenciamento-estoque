@@ -3,7 +3,9 @@ package br.ufpb.aps.estoque.model;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/** Reserva de uma quantidade de produto. Só uma reserva ATIVA pode ser confirmada ou cancelada. Imutável. */
 public final class Reserva {
+
     private final long id;
     private final String produtoCodigo;
     private final Quantidade quantidade;

@@ -9,7 +9,9 @@ import br.ufpb.aps.estoque.service.ReposicaoPorLoteFixo;
 
 import java.io.PrintStream;
 
+/** Roteiro de demonstração do desafio do tema, executado pelo Main. */
 public class DemonstracaoEstoque {
+
     private static final String PRODUTO = "MON-24";
 
     private final EstoqueFacade estoque;
