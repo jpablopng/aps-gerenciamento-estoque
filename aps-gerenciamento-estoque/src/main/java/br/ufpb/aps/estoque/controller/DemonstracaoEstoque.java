@@ -3,9 +3,8 @@ package br.ufpb.aps.estoque.controller;
 import br.ufpb.aps.estoque.model.Movimentacao;
 import br.ufpb.aps.estoque.model.Perfil;
 import br.ufpb.aps.estoque.model.RegraNegocioException;
-import br.ufpb.aps.estoque.model.Reserva;
 import br.ufpb.aps.estoque.model.Usuario;
-import br.ufpb.aps.estoque.service.EstoqueService;
+import br.ufpb.aps.estoque.service.EstoqueFacade;
 import br.ufpb.aps.estoque.service.ReposicaoPorLoteFixo;
 
 import java.io.PrintStream;
@@ -15,12 +14,12 @@ public class DemonstracaoEstoque {
 
     private static final String PRODUTO = "MON-24";
 
-    private final EstoqueService estoque;
+    private final EstoqueFacade estoque;
     private final PrintStream saida;
     private final Usuario gerente = new Usuario("Gerente", Perfil.GERENTE);
     private final Usuario operador = new Usuario("Operador de Caixa", Perfil.OPERADOR);
 
-    public DemonstracaoEstoque(EstoqueService estoque, PrintStream saida) {
+    public DemonstracaoEstoque(EstoqueFacade estoque, PrintStream saida) {
         this.estoque = estoque;
         this.saida = saida;
     }
@@ -34,31 +33,31 @@ public class DemonstracaoEstoque {
         mostrarSaldo();
 
         passo("2. Operador dá entrada de 10 unidades");
-        estoque.registrarEntrada(operador, PRODUTO, 10);
+        estoque.darEntrada(operador, PRODUTO, 10);
         mostrarSaldo();
 
         passo("3. Operador reserva 4 unidades: o físico não muda, o disponível cai");
-        Reserva reserva = estoque.reservar(operador, PRODUTO, 4);
-        saida.println("   " + reserva);
+        long reserva = estoque.reservar(operador, PRODUTO, 4);
+        saida.println("   Reserva " + reserva + " criada.");
         mostrarSaldo();
 
         passo("4. Tentativa de reservar 7 (só há 6 disponíveis)");
         tentar(() -> estoque.reservar(operador, PRODUTO, 7));
         mostrarSaldo();
 
-        passo("5. Confirmação da reserva " + reserva.id() + ": as 4 unidades saem do físico");
-        estoque.confirmarReserva(operador, reserva.id());
+        passo("5. Confirmação da reserva " + reserva + ": as 4 unidades saem do físico");
+        estoque.confirmarReserva(operador, reserva);
         mostrarSaldo();
 
         passo("6. Segunda confirmação da mesma reserva");
-        tentar(() -> estoque.confirmarReserva(operador, reserva.id()));
+        tentar(() -> estoque.confirmarReserva(operador, reserva));
         mostrarSaldo();
 
         passo("7. Saída direta de 7 (só há 6 disponíveis)");
-        tentar(() -> estoque.registrarSaida(operador, PRODUTO, 7));
+        tentar(() -> estoque.darSaida(operador, PRODUTO, 7));
 
         passo("8. Saída direta de 4: o disponível cai para 2 e dispara o alerta");
-        estoque.registrarSaida(operador, PRODUTO, 4);
+        estoque.darSaida(operador, PRODUTO, 4);
         mostrarSaldo();
 
         passo("9. Operador tenta trocar a política de reposição (só o Gerente pode)");
@@ -66,14 +65,14 @@ public class DemonstracaoEstoque {
 
         passo("10. Gerente troca a política para lotes de 12 e o Operador reserva 1");
         estoque.trocarPoliticaReposicao(gerente, new ReposicaoPorLoteFixo(12));
-        Reserva outra = estoque.reservar(operador, PRODUTO, 1);
+        long outra = estoque.reservar(operador, PRODUTO, 1);
         mostrarSaldo();
-        estoque.cancelarReserva(operador, outra.id());
-        saida.println("   Reserva " + outra.id() + " cancelada, unidade devolvida ao disponível.");
+        estoque.cancelarReserva(operador, outra);
+        saida.println("   Reserva " + outra + " cancelada, unidade devolvida ao disponível.");
         mostrarSaldo();
 
         passo("Histórico de movimentações de " + PRODUTO);
-        for (Movimentacao m : estoque.movimentacoes(PRODUTO)) {
+        for (Movimentacao m : estoque.historico(PRODUTO)) {
             saida.printf("   #%d %-20s %3s un.%s  -> físico %s, disponível %s%n",
                     m.id(), m.tipo(), m.quantidade(),
                     m.reservaId() == null ? "            " : " (reserva " + m.reservaId() + ")",
