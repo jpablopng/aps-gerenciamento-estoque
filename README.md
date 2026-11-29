@@ -96,3 +96,8 @@ Os testes de acesso negado estão em `ControleAcessoTest`.
 ![Diagrama de classes: domínio](docs/uml/diagrama-dominio.png)
 
 ![Diagrama de classes: serviço, repositório e padrões](docs/uml/diagrama-camadas.png)
+
+## Validação e documentação complementar
+
+- [Validação: defeitos intencionais e antes/depois](docs/validacao.md)
+- [Declaração de uso de IA](docs/uso-ia.md)
