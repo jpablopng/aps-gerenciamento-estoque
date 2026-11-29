@@ -2,9 +2,11 @@ package br.ufpb.aps.estoque;
 
 import br.ufpb.aps.estoque.controller.AlertaConsole;
 import br.ufpb.aps.estoque.controller.DemonstracaoEstoque;
-import br.ufpb.aps.estoque.repository.memoria.EstoqueEmMemoria;
+import br.ufpb.aps.estoque.repository.arquivo.EstoqueEmArquivo;
 import br.ufpb.aps.estoque.service.EstoqueService;
 import br.ufpb.aps.estoque.service.ReposicaoAteNivelAlvo;
+
+import java.nio.file.Path;
 
 /**
  * Ponto de entrada da aplicação.
@@ -17,7 +19,9 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("Gerenciamento de Estoque | APS 2026.2 | Grupo 01");
 
-        EstoqueService estoque = new EstoqueService(new EstoqueEmMemoria(), new ReposicaoAteNivelAlvo(2));
+        Path arquivoEstoque = Path.of("dados", "runtime", "estoque.txt");
+        EstoqueService estoque = new EstoqueService(
+                new EstoqueEmArquivo(arquivoEstoque), new ReposicaoAteNivelAlvo(2));
         estoque.adicionarOuvinte(new AlertaConsole(System.out));
 
         new DemonstracaoEstoque(estoque, System.out).executar();

@@ -25,6 +25,12 @@ public final class Reserva {
         return new Reserva(id, produtoCodigo, quantidade, StatusReserva.ATIVA, criadaEm);
     }
 
+    /** Reconstitui uma reserva já existente (usado na leitura da persistência). */
+    public static Reserva reconstituir(long id, String produtoCodigo, Quantidade quantidade,
+                                       StatusReserva status, LocalDateTime criadaEm) {
+        return new Reserva(id, produtoCodigo, quantidade, status, criadaEm);
+    }
+
     public Reserva confirmada() {
         exigirAtiva("confirmar");
         return new Reserva(id, produtoCodigo, quantidade, StatusReserva.CONFIRMADA, criadaEm);
