@@ -34,6 +34,8 @@ class EstoqueServiceTest {
     private EstoqueService estoque;
     private List<AlertaEstoque> alertas;
 
+    // O serviço lê o relógio depois de salvar o saldo e antes de registrar a movimentação,
+    // então a falha acontece no meio da operação.
     private static final class RelogioQueFalha extends Clock {
         private final Clock real = Clock.fixed(Instant.parse("2026-11-23T13:00:00Z"), ZoneId.of("America/Sao_Paulo"));
         private boolean falhar;

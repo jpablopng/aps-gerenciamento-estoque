@@ -14,6 +14,7 @@ public final class ReposicaoPorLoteFixo implements PoliticaReposicao {
         this.tamanhoLote = tamanhoLote;
     }
 
+    // Ex.: lote 12, mínimo 3, disponível 1: compra 12.
     @Override
     public Quantidade sugerirReposicao(Produto produto, SaldoEstoque saldo) {
         int minimo = produto.estoqueMinimo().valor();

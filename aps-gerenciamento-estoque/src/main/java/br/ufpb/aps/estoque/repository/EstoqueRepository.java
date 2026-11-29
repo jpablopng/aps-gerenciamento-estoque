@@ -18,5 +18,6 @@ public interface EstoqueRepository {
 
     List<Movimentacao> movimentacoesDo(String codigo);
 
+    // Grava tudo ou nada: se o trabalho lançar exceção, nada é salvo.
     <T> T emTransacao(Function<Transacao, T> trabalho);
 }

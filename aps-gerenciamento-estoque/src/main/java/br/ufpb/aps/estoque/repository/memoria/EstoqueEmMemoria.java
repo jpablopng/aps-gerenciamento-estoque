@@ -105,6 +105,7 @@ public class EstoqueEmMemoria implements EstoqueRepository {
             novasMovimentacoes.add(movimentacao);
         }
 
+        // Só copia o rascunho para os dados reais; nada aqui pode falhar.
         private void confirmar() {
             produtos.putAll(novosProdutos);
             saldos.putAll(novosSaldos);

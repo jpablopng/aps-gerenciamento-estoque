@@ -14,6 +14,7 @@ public final class ReposicaoAteNivelAlvo implements PoliticaReposicao {
         this.multiplicador = multiplicador;
     }
 
+    // Ex.: mínimo 3, multiplicador 2, disponível 2: compra 4.
     @Override
     public Quantidade sugerirReposicao(Produto produto, SaldoEstoque saldo) {
         int alvo = Math.multiplyExact(produto.estoqueMinimo().valor(), multiplicador);
