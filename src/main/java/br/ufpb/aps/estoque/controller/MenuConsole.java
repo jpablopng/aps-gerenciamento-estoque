@@ -1,6 +1,8 @@
 package br.ufpb.aps.estoque.controller;
 
+import br.ufpb.aps.estoque.model.Perfil;
 import br.ufpb.aps.estoque.model.RegraNegocioException;
+import br.ufpb.aps.estoque.model.Usuario;
 import br.ufpb.aps.estoque.service.EstoqueFacade;
 
 import java.io.BufferedReader;
@@ -10,12 +12,12 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
-
 public class MenuConsole {
 
     private final EstoqueFacade estoque;
     private final BufferedReader entrada;
     private final PrintStream saida;
+    private Usuario usuario;
 
     public MenuConsole(EstoqueFacade estoque, InputStream entrada, PrintStream saida) {
         this.estoque = estoque;
@@ -26,6 +28,7 @@ public class MenuConsole {
     /** Executa o menu em loop até o usuário escolher "Sair" ou a entrada acabar. */
     public void executar() {
         try {
+            usuario = escolherUsuario();
             boolean continuar = true;
             while (continuar) {
                 mostrarMenu();
@@ -39,7 +42,8 @@ public class MenuConsole {
 
     private void mostrarMenu() {
         saida.println();
-        saida.println("=== Menu de Estoque ===");
+        saida.println("=== Menu de Estoque | Usuário: " + usuario + " ===");
+        saida.println("8. Trocar usuário");
         saida.println("0. Sair");
     }
 
@@ -47,6 +51,7 @@ public class MenuConsole {
     private boolean tratarOpcao(String opcao) {
         try {
             switch (opcao) {
+                case "8" -> usuario = escolherUsuario();
                 case "0" -> {
                     return false;
                 }
@@ -56,6 +61,25 @@ public class MenuConsole {
             saida.println("Não foi possível concluir: " + e.getMessage());
         }
         return true;
+    }
+
+    private Usuario escolherUsuario() {
+        while (true) {
+            saida.println();
+            saida.println("Quem está operando o sistema?");
+            saida.println("1. Gerente");
+            saida.println("2. Operador");
+            String opcao = ler("Perfil: ");
+            Perfil perfil = switch (opcao) {
+                default -> null;
+            };
+            if (perfil == null) {
+                saida.println("Opção inválida: \"" + opcao + "\". Digite 1 ou 2.");
+                continue;
+            }
+            String nome = ler("Nome (Enter para \"" + perfil.rotulo() + "\"): ");
+            return new Usuario(nome.isBlank() ? perfil.rotulo() : nome, perfil);
+        }
     }
 
     private String ler(String pergunta) {
