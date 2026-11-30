@@ -1,4 +1,4 @@
-    # ADR 001: Arquitetura em camadas
+# ADR 001: Arquitetura em camadas
 
 **Status:** Aceita
 
