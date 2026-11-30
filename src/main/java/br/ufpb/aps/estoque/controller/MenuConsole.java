@@ -45,6 +45,10 @@ public class MenuConsole {
         saida.println("=== Menu de Estoque | Usuário: " + usuario + " ===");
         saida.println("1. Cadastrar produto");
         saida.println("2. Dar entrada");
+        saida.println("3. Reservar");
+        saida.println("4. Confirmar reserva");
+        saida.println("5. Cancelar reserva");
+        saida.println("6. Dar saída");
         saida.println("7. Consultar saldo");
         saida.println("8. Trocar usuário");
         saida.println("0. Sair");
@@ -56,6 +60,10 @@ public class MenuConsole {
             switch (opcao) {
                 case "1" -> cadastrarProduto();
                 case "2" -> darEntrada();
+                case "3" -> reservar();
+                case "4" -> confirmarReserva();
+                case "5" -> cancelarReserva();
+                case "6" -> darSaida();
                 case "7" -> consultarSaldo();
                 case "8" -> usuario = escolherUsuario();
                 case "0" -> {
@@ -82,6 +90,32 @@ public class MenuConsole {
         int quantidade = lerInteiro("Quantidade de entrada: ");
         estoque.darEntrada(usuario, codigo, quantidade);
         saida.println("Entrada registrada. Saldo: " + estoque.saldo(codigo));
+    }
+
+    private void reservar() {
+        String codigo = ler("Código do produto: ");
+        int quantidade = lerInteiro("Quantidade a reservar: ");
+        long reserva = estoque.reservar(usuario, codigo, quantidade);
+        saida.println("Reserva " + reserva + " criada. Saldo: " + estoque.saldo(codigo));
+    }
+
+    private void confirmarReserva() {
+        long id = lerLong("Número da reserva: ");
+        estoque.confirmarReserva(usuario, id);
+        saida.println("Reserva " + id + " confirmada.");
+    }
+
+    private void cancelarReserva() {
+        long id = lerLong("Número da reserva: ");
+        estoque.cancelarReserva(usuario, id);
+        saida.println("Reserva " + id + " cancelada.");
+    }
+
+    private void darSaida() {
+        String codigo = ler("Código do produto: ");
+        int quantidade = lerInteiro("Quantidade de saída: ");
+        estoque.darSaida(usuario, codigo, quantidade);
+        saida.println("Saída registrada. Saldo: " + estoque.saldo(codigo));
     }
 
     private void consultarSaldo() {
