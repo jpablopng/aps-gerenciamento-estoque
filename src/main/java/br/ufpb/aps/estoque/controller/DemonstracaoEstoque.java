@@ -25,6 +25,13 @@ public class DemonstracaoEstoque {
     }
 
     public void executar() {
+        if (produtoJaCadastrado()) {
+            passo("Dados recuperados do arquivo para " + PRODUTO + " após reinício");
+            mostrarSaldo();
+            mostrarHistorico();
+            return;
+        }
+
         passo("0. Operador tenta cadastrar produto (só o Gerente pode)");
         tentar(() -> estoque.cadastrarProduto(operador, "TEC-01", "Teclado", 2));
 
@@ -71,6 +78,19 @@ public class DemonstracaoEstoque {
         saida.println("   Reserva " + outra + " cancelada, unidade devolvida ao disponível.");
         mostrarSaldo();
 
+        mostrarHistorico();
+    }
+
+    private boolean produtoJaCadastrado() {
+        try {
+            estoque.saldo(PRODUTO);
+            return true;
+        } catch (RegraNegocioException e) {
+            return false;
+        }
+    }
+
+    private void mostrarHistorico() {
         passo("Histórico de movimentações de " + PRODUTO);
         for (Movimentacao m : estoque.historico(PRODUTO)) {
             saida.printf("   #%d %-20s %3s un.%s  -> físico %s, disponível %s%n",

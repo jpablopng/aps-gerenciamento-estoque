@@ -8,4 +8,8 @@ public class FalhaDePersistenciaException extends RuntimeException {
     public FalhaDePersistenciaException(String mensagem) {
         super(mensagem);
     }
+
+    public FalhaDePersistenciaException(String mensagem, Throwable causa) {
+        super(mensagem, causa);
+    }
 }
