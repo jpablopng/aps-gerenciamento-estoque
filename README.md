@@ -108,6 +108,27 @@ Os dados ficam em `dados/runtime/estoque.txt`. A gravação é protegida: o sist
 arquivo temporário e só depois substitui o original. Se a gravação falhar, o arquivo anterior
 continua intacto. Os alertas também ficam registrados em `dados/runtime/alertas.log`.
 
+### Dados fictícios de demonstração
+
+O arquivo `dados/demo/estoque.txt` traz um estoque fictício, no mesmo formato do arquivo de
+execução, com 7 produtos de uma loja de eletrônicos e colecionáveis e um histórico que passa por
+todas as operações:
+
+| Código | Produto | Mínimo | Físico | Reservado | Situação |
+|---|---|:---:|:---:|:---:|---|
+| `TEC-MEC` | Teclado mecânico ABNT2 | 3 | 10 | 0 | Entrada e saída direta |
+| `MOU-SF` | Mouse sem fio | 5 | 20 | 3 | Reserva 3 ativa |
+| `HDS-USB` | Headset USB com microfone | 2 | 6 | 0 | Reserva 1 confirmada |
+| `CAB-HDMI` | Cabo HDMI 2 metros | 10 | 40 | 0 | Reserva 2 cancelada |
+| `SSD-480` | SSD 480 GB | 4 | 4 | 0 | No estoque mínimo |
+| `FIG-DRG` | Action figure Dragão Dourado (edição limitada) | 1 | 4 | 0 | Só entrada |
+| `CRD-BST` | Booster de card game colecionável | 6 | 18 | 0 | Entrada e saída direta |
+
+O programa nunca altera `dados/demo`. Na primeira execução, ou sempre que `dados/runtime` não
+existir, ele copia `dados/demo/estoque.txt` para `dados/runtime/estoque.txt` e trabalha nessa
+cópia. O `DadosDemonstracaoTest` confere que, nesses dados, cada saldo bate com o histórico e com
+as reservas ativas.
+
 ## Padrões de projeto
 
 | Padrão | Categoria | Problema | Classes e métodos | Benefício | Teste |
@@ -148,16 +169,32 @@ mvn test
 mvn -q compile exec:java
 ```
 
-Na primeira execução, o sistema roda o roteiro de demonstração com o produto fictício `MON-24`
-(Monitor 24 polegadas): cadastro, entrada, reserva, tentativas acima do disponível, confirmação
-duplicada, alerta, troca de política e acesso negado. Ao executar de novo, ele mostra os dados
-recuperados do arquivo, provando a persistência.
+Na primeira execução, o sistema carrega os dados fictícios de `dados/demo` e roda o roteiro de
+demonstração com o produto `MON-24` (Monitor 24 polegadas): cadastro, entrada, reserva, tentativas
+acima do disponível, confirmação duplicada, alerta, troca de política e acesso negado. Ao executar
+de novo, ele mostra os dados recuperados do arquivo, provando a persistência.
 
-**Para voltar à situação inicial**, apague a pasta `dados/runtime` e execute de novo:
+### Como resetar os dados
 
-```bash
-rm -rf dados/runtime
-```
+Resetar apaga tudo o que foi gerado em `dados/runtime` (estoque e log de alertas) e volta aos dados
+fictícios de `dados/demo`. Na próxima execução, o roteiro da demonstração roda do começo.
+
+* **Pelo Maven:** rode o programa com o argumento `--resetar`:
+
+  ```bash
+  mvn -q compile exec:java -Dexec.args="--resetar"
+  ```
+
+* **Pelo IntelliJ:** em **Run → Edit Configurations...**, na configuração do `Main`, escreva
+  `--resetar` em **Program arguments** e execute. Depois apague o argumento para as próximas execuções.
+
+* **Apagando a pasta:** apague `dados/runtime` e execute de novo. Os dados de `dados/demo` são
+  copiados outra vez.
+
+  ```bash
+  rm -rf dados/runtime                      # Linux, macOS ou Git Bash
+  Remove-Item -Recurse -Force dados\runtime # PowerShell
+  ```
 
 ## Testes
 
@@ -171,6 +208,7 @@ gravação e recuperação após reiniciar.
 | `EstoqueServiceTest` | Casos de uso, alerta, política e tudo ou nada (RN01 a RN06) |
 | `ControleAcessoTest` | Perfis e acesso negado (RN07) |
 | `EstoqueEmArquivoTest`, `EstoqueEmMemoriaTest` | Persistência, gravação protegida e recuperação |
+| `DadosDemonstracaoTest` | Dados fictícios de `dados/demo` consistentes, primeira carga e reset |
 | `PoliticaReposicaoTest`, `ReposicaoAteMinimoTest` | Strategy e a extensão |
 | `EstoqueFacadeTest`, `AlertaLogAdapterTest` | Facade e Adapter |
 
