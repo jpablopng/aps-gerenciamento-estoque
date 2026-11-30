@@ -6,7 +6,7 @@ Este documento registra a validação prática da suíte de testes automatizados
 
 ## 1. Defeitos intencionais e testes que pegam cada um
 
-Metodologia: cada defeito foi inserido isoladamente no código de produção, a suíte completa (`mvn test`, 62 testes) foi executada para comprovar a detecção, e em seguida o defeito foi revertido.
+Metodologia: cada defeito foi inserido isoladamente no código de produção, a suíte completa (`mvn test`, 62 testes na época) foi executada para comprovar a detecção, e em seguida o defeito foi revertido. Depois disso entraram a Facade, o Adapter e a nova política de reposição, e a suíte passou a ter 70 testes; os dois defeitos continuam sendo detectados pelos mesmos testes.
 
 ### Defeito 1 — Validação de estoque ignorando unidades reservadas
 
@@ -151,6 +151,8 @@ private void gravarProtegido(String conteudo) {
     }
 }
 ```
+
+Hoje o `Main` cria o mesmo `EstoqueEmArquivo`, mas entrega para a `EstoqueFacade` em vez de usar o `EstoqueService` direto.
 
 ### Ganhos obtidos
 - **Continuidade após reinício:** produtos, saldos, reservas, histórico de movimentações e contadores de IDs são recarregados automaticamente de `dados/runtime/estoque.txt`.
