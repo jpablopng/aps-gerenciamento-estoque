@@ -43,6 +43,9 @@ public class MenuConsole {
     private void mostrarMenu() {
         saida.println();
         saida.println("=== Menu de Estoque | Usuário: " + usuario + " ===");
+        saida.println("1. Cadastrar produto");
+        saida.println("2. Dar entrada");
+        saida.println("7. Consultar saldo");
         saida.println("8. Trocar usuário");
         saida.println("0. Sair");
     }
@@ -51,6 +54,9 @@ public class MenuConsole {
     private boolean tratarOpcao(String opcao) {
         try {
             switch (opcao) {
+                case "1" -> cadastrarProduto();
+                case "2" -> darEntrada();
+                case "7" -> consultarSaldo();
                 case "8" -> usuario = escolherUsuario();
                 case "0" -> {
                     return false;
@@ -63,6 +69,26 @@ public class MenuConsole {
         return true;
     }
 
+    private void cadastrarProduto() {
+        String codigo = ler("Código do produto: ");
+        String nome = ler("Nome do produto: ");
+        int minimo = lerInteiro("Estoque mínimo: ");
+        estoque.cadastrarProduto(usuario, codigo, nome, minimo);
+        saida.println("Produto " + codigo + " cadastrado.");
+    }
+
+    private void darEntrada() {
+        String codigo = ler("Código do produto: ");
+        int quantidade = lerInteiro("Quantidade de entrada: ");
+        estoque.darEntrada(usuario, codigo, quantidade);
+        saida.println("Entrada registrada. Saldo: " + estoque.saldo(codigo));
+    }
+
+    private void consultarSaldo() {
+        String codigo = ler("Código do produto: ");
+        saida.println("Saldo de " + codigo + ": " + estoque.saldo(codigo));
+    }
+
     private Usuario escolherUsuario() {
         while (true) {
             saida.println();
@@ -71,6 +97,8 @@ public class MenuConsole {
             saida.println("2. Operador");
             String opcao = ler("Perfil: ");
             Perfil perfil = switch (opcao) {
+                case "1" -> Perfil.GERENTE;
+                case "2" -> Perfil.OPERADOR;
                 default -> null;
             };
             if (perfil == null) {
