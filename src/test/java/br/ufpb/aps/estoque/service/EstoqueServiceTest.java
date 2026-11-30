@@ -114,6 +114,13 @@ class EstoqueServiceTest {
         assertThrows(RegraNegocioException.class, () -> estoque.cadastrarProduto(gerente, P, "Outro", 1));
     }
 
+    @Test
+    @DisplayName("Estoque mínimo negativo é recusado e o produto não é cadastrado")
+    void estoqueMinimoNegativo() {
+        assertThrows(RegraNegocioException.class, () -> estoque.cadastrarProduto(gerente, "TEC-01", "Teclado", -1));
+        assertTrue(repositorio.buscarProduto("TEC-01").isEmpty());
+    }
+
     // Reserva e saída
 
     @Test

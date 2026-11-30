@@ -214,5 +214,10 @@ gravação e recuperação após reiniciar.
 
 ## Documentação complementar
 
+- [Matriz de rastreabilidade: UC01 a UC04 e RN01 a RN07 ligados ao código e aos testes](docs/rastreabilidade.md)
+- [ADR 001: Arquitetura em camadas](docs/adr/001-arquitetura-em-camadas.md)
+- [ADR 002: Integridade do saldo e persistência em arquivo com gravação protegida](docs/adr/002-integridade-e-persistencia.md)
+- [ADR 003: Padrões de projeto](docs/adr/003-padroes-de-projeto.md)
+- [ADR 004: Perfis de acesso e autorização no serviço](docs/adr/004-perfis-e-autorizacao.md)
 - [Validação: defeitos intencionais e antes/depois](docs/validacao.md)
 - [Declaração de uso de IA](docs/uso-ia.md)
