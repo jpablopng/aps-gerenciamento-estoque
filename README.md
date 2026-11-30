@@ -1,95 +1,134 @@
-# Gerenciamento de Estoque (Flow PDV)
+# Gerenciamento de Estoque
 
 **Universidade Federal da Paraíba | Campus IV**
 Ciência da Computação e Sistemas de Informação
 Disciplina: Análise e Projeto de Sistemas (2026.2)
 Professor: Dr. Dorgival Netto
+Tema: Gerenciamento de Estoque
 
 ## Identificação da equipe
 
 * **Equipe:** Grupo 01
-* **Projeto:** Gerenciamento de Estoque
 * **Repositório:** https://github.com/jpablopng/aps-gerenciamento-estoque
 * **Branch principal:** `main`
 
-| Nome completo | E-mail institucional | Usuário GitHub | Link do perfil |
-|---|---|---|---|
-| João Pablo da Silva | joao.pablo@dcx.ufpb.br | @jpablopng | https://github.com/jpablopng |
-| Luigi Truglio Amarante Chaves | luigi.truglio@dcx.ufpb.br | @luigidcx | https://github.com/luigidcx |
-| Alex Renovato | alex.renovato@dcx.ufpb.br | @AlexRenovato | https://github.com/AlexRenovato |
-| Pedro Filho |  pedro.fernandes@dcx.ufpb.brr | @PedroFernandes-fa | https://github.com/PedroFernandes-fa |
+| Nome completo | E-mail institucional | Usuário GitHub |
+|---|---|---|
+| João Pablo da Silva | joao.pablo@dcx.ufpb.br | [@jpablopng](https://github.com/jpablopng) |
+| Luigi Truglio Amarante Chaves | luigi.truglio@dcx.ufpb.br | [@luigidcx](https://github.com/luigidcx) |
+| Alex Renovato | alex.renovato@dcx.ufpb.br | [@AlexRenovato](https://github.com/AlexRenovato) |
+| Pedro Filho | pedro.fernandes@dcx.ufpb.br | [@PedroFernandes-fa](https://github.com/PedroFernandes-fa) |
 
 ## Objetivo do sistema
 
-Sistema de caixa e controle de estoque (Flow PDV) para a InforTech Tecnologia, loja física de
-eletrônicos e itens colecionáveis operada pelo proprietário e pelo filho. O aplicativo atual trava
-e dá erro ao registrar mercadorias e vendas, o estoque não bate e o faturamento é calculado na mão.
-
-A primeira versão cobre o ciclo básico: cadastrar produtos, dar entrada de mercadorias, registrar
-vendas com a forma de pagamento (incluindo QR Code Pix com o valor da compra), baixar o estoque
-automaticamente, alertar quando um produto chega no estoque mínimo e mostrar o faturamento do dia.
+Controlar o estoque de uma loja de eletrônicos separando o **estoque físico** (o que está na
+prateleira) do **estoque disponível** (o físico menos o que já foi reservado para clientes).
+O sistema registra entrada, reserva e saída de produtos, impede reservar ou retirar mais do que
+está disponível, impede confirmar a mesma reserva duas vezes e avisa quando um produto chega ao
+estoque mínimo, sugerindo quanto comprar de acordo com uma política de reposição que pode ser trocada.
 
 ## Origem dos requisitos
 
-* **Documentação anterior** (projeto de Modelagem de Dados, no Notion "Flow Dev's"):
-  * Entrevista com o cliente, Fábio Henrique Mesquita Urbano
-  * Documento de Requisitos, revisão 13 (21/07/2026): US01 a US20, RN01 a RN07, RNF01 a RNF05, UC01 Registrar Venda
-  * Backlog do Produto com critérios de aceite
+* **Documentação anterior:** projeto de Modelagem de Dados da equipe (Notion "Flow Dev's"), com a
+  entrevista do cliente, o documento de requisitos (US01 a US20, RN01 a RN07) e o backlog.
 * **O que foi revisto ou adaptado:**
-  * O MVP ficou com as histórias de prioridade alta (US01 a US07) mais a US09 (forma de pagamento), que a venda precisa. US04 (mensagens de erro claras) é tratada como requisito de qualidade em todos os casos de uso.
-  * **Perfis:** na entrevista o cliente disse que só ele e o pai operam o caixa e que não precisa de níveis de acesso. Mesmo assim, o sistema separa dois perfis para proteger as operações que mudam o cadastro e a reposição: o **Operador** cuida do dia a dia do estoque, e o **Gerente** (o antigo ator "Admin" do diagrama de casos de uso) também cadastra produtos e troca a política de reposição. Veja [Perfis de acesso](#perfis-de-acesso).
-  * **Pix:** o cliente quer o QR Code gerado na hora com o valor da compra. Nesta versão o sistema gera o código Pix com o valor e o operador confirma o recebimento. A confirmação automática via API (fluxo alternativo do UC01) fica para a próxima versão ([ADR 003](docs/adr/003-padroes-de-projeto.md)).
-  * **Cartão:** o cliente passa o cartão na maquininha; o sistema só registra se foi débito ou crédito.
-  * **Cancelamento de venda (US18, RN05) e nota fiscal (US17):** fora do MVP.
-  * Foram acrescentadas as regras RN08 a RN10, que estavam implícitas no UC01 e na entrevista.
+  * O projeto original era um caixa com estoque (Flow PDV). Para a disciplina, o foco passou a ser
+    o desafio do tema **Gerenciamento de Estoque**: estoque físico e disponível, reserva e saída.
+  * Venda, pagamento (Pix e cartão) e faturamento ficaram fora desta versão.
+  * Ficaram do projeto original: cadastro de produto, entrada de mercadoria, estoque que nunca fica
+    negativo e alerta de estoque mínimo.
+  * Entraram a reserva com confirmação única, a política de reposição substituível e os perfis
+    Operador e Gerente.
 
 ## Escopo implementado
 
 ### Casos de uso
 
-| Caso de uso | Histórias | Resumo |
+| Caso de uso | Ator | Resumo |
 |---|---|---|
-| UC01 Registrar venda | US02, US03, US09, US14 | Adiciona itens, escolhe a forma de pagamento, confirma, baixa o estoque, atualiza o faturamento e dispara o alerta de mínimo |
-| UC02 Cadastrar produto | US01 | Cadastra e edita produto com nome, marca, categoria, preço, quantidade e estoque mínimo |
-| UC03 Registrar entrada de mercadoria | US06 | Soma a quantidade recebida ao estoque do produto |
-| UC04 Consultar faturamento do dia | US05 | Mostra o total das vendas confirmadas no dia |
+| UC01 Cadastrar produto | Gerente | Cadastra código, nome e estoque mínimo. Recusa código repetido |
+| UC02 Registrar entrada | Operador, Gerente | Soma a quantidade recebida ao físico e ao disponível |
+| UC03 Reservar produto | Operador, Gerente | Reserva parte do disponível. Depois a reserva é **confirmada** (sai do físico) ou **cancelada** (volta ao disponível), uma única vez |
+| UC04 Registrar saída direta | Operador, Gerente | Retira do estoque sem reserva prévia, usando só o disponível |
 
-O alerta de estoque mínimo (US07) acontece dentro do UC01, quando a baixa deixa o produto no limite.
+Em UC02, UC03 e UC04 o sistema confere o estoque mínimo depois da operação e dispara o alerta.
+UC03 e UC04 vão além de cadastro e consulta.
 
 ### Regras de negócio
 
-| Regra | Descrição | No MVP? |
+| Regra | Descrição | Tipo |
 |---|---|---|
-| RN01 | Todos os campos obrigatórios do cadastro de produto devem ser preenchidos (nome, marca, categoria, preço e quantidade) | Sim |
-| RN02 | É proibido cadastrar produto duplicado (mesmo nome e marca) | Sim |
-| RN03 | O estoque nunca pode ter quantidade negativa | Sim |
-| RN04 | A quantidade em estoque é reduzida automaticamente logo após a confirmação da venda | Sim |
-| RN05 | No cancelamento da venda, estornar a cobrança, devolver os itens ao estoque e deduzir do faturamento | Não |
-| RN06 | O faturamento diário é atualizado a cada venda confirmada | Sim |
-| RN07 | O sistema alerta quando um produto atinge o estoque mínimo configurado | Sim |
-| RN08 | Um item só entra na venda se houver estoque suficiente (fluxo de exceção do UC01) | Sim (nova) |
-| RN09 | A entrada de mercadoria soma a quantidade ao estoque do produto | Sim (nova) |
-| RN10 | Toda venda registra quem vendeu, o que foi vendido e a forma de pagamento | Sim (nova) |
-| RN11 | Cada operação de estoque só é executada se o perfil do usuário tiver permissão para ela | Sim (nova) |
+| RN01 | O código do produto é único, o estoque mínimo não é negativo e toda quantidade movimentada é maior que zero | Consistência dos dados |
+| RN02 | Disponível = físico − reservado. Nenhum dos valores pode ficar negativo | Consistência dos dados |
+| RN03 | Reserva e saída direta só podem usar o **disponível**, nunca unidades já reservadas | Desafio do tema |
+| RN04 | Uma reserva nasce ATIVA e vira CONFIRMADA ou CANCELADA uma única vez. Repetir a confirmação é recusado sem alterar o estoque | Mudança de estado |
+| RN05 | Saldo e movimentação são gravados juntos: se algo falhar no meio, nada é gravado | Consistência dos dados |
+| RN06 | Quando o disponível chega ao estoque mínimo, o sistema alerta e sugere a compra conforme a política de reposição em uso | Política de negócio com alternativas |
+| RN07 | Cada operação só é executada se o perfil do usuário permitir | Autorização |
 
 ### Perfis de acesso
 
-O `EstoqueService` confere a permissão do usuário antes de cada operação, antes de validar os dados
-e antes de gravar qualquer coisa. Se o perfil não permitir, a operação é recusada com
-`AcessoNegadoException` e o estoque não muda. Operação sem usuário identificado também é recusada.
+O `EstoqueService` confere a permissão antes de validar os dados e antes de gravar qualquer coisa.
+Se o perfil não permitir, a operação é recusada com `AcessoNegadoException` e o estoque não muda.
 
-| Operação | Permissão | Operador | Gerente |
-|---|---|:---:|:---:|
-| Registrar entrada de mercadoria | `REGISTRAR_ENTRADA` | Sim | Sim |
-| Reservar e cancelar reserva | `RESERVAR` | Sim | Sim |
-| Registrar saída e confirmar reserva | `REGISTRAR_SAIDA` | Sim | Sim |
-| Cadastrar produto | `CADASTRAR_PRODUTO` | Não | Sim |
-| Trocar a política de reposição | `TROCAR_POLITICA_REPOSICAO` | Não | Sim |
+| Operação | Operador | Gerente |
+|---|:---:|:---:|
+| Registrar entrada | Sim | Sim |
+| Reservar e cancelar reserva | Sim | Sim |
+| Registrar saída e confirmar reserva | Sim | Sim |
+| Cadastrar produto | Não | Sim |
+| Trocar a política de reposição | Não | Sim |
 
-Consultar saldo e histórico de movimentações não exige permissão.
+Consultar saldo e histórico não exige permissão.
 
-As classes ficam no pacote `model`: `Perfil`, `Permissao`, `Usuario` e `AcessoNegadoException`.
-Os testes de acesso negado estão em `ControleAcessoTest`.
+### Limitações conhecidas
+
+* Não há edição nem exclusão de produto.
+* Um usuário de cada perfil é criado pela própria aplicação; não há login com senha.
+* Sem venda, pagamento e faturamento, que eram do projeto original.
+
+## Arquitetura
+
+Java 17, Maven e arquitetura em camadas. As dependências são passadas pelo construtor, então dá
+para trocar a persistência e a política de reposição nos testes sem mexer no domínio.
+
+| Pacote | Responsabilidade | Principais classes |
+|---|---|---|
+| `model` | Entidades, objetos de valor, estados e regras do domínio | `Produto`, `Quantidade`, `SaldoEstoque`, `Reserva`, `StatusReserva`, `Movimentacao`, `Usuario`, `Perfil`, `Permissao` |
+| `service` | Casos de uso, autorização, alerta e política de reposição | `EstoqueService`, `EstoqueFacade`, `PoliticaReposicao` e implementações, `AlertaEstoqueListener` |
+| `repository` | Contrato de persistência e implementações | `EstoqueRepository`, `Transacao`, `EstoqueEmArquivo`, `EstoqueEmMemoria` |
+| `controller` | Interação com o usuário e saída no console | `DemonstracaoEstoque`, `AlertaConsole`, `AlertaLogAdapter` |
+
+O `Main` só cria e conecta os componentes. O controller fala apenas com a `EstoqueFacade` e nunca
+acessa o repositório.
+
+### Persistência
+
+Os dados ficam em `dados/runtime/estoque.txt`. A gravação é protegida: o sistema escreve tudo num
+arquivo temporário e só depois substitui o original. Se a gravação falhar, o arquivo anterior
+continua intacto. Os alertas também ficam registrados em `dados/runtime/alertas.log`.
+
+## Padrões de projeto
+
+| Padrão | Categoria | Problema | Classes e métodos | Benefício | Teste |
+|---|---|---|---|---|---|
+| **Strategy** | Comportamento | O critério de reposição muda conforme a loja, e não pode ficar preso num `if` dentro do serviço | `PoliticaReposicao` com `ReposicaoAteNivelAlvo`, `ReposicaoPorLoteFixo` e `ReposicaoAteMinimo`. Usada em `EstoqueService.verificarEstoqueMinimo` e trocada em `trocarPoliticaReposicao` | Política nova entra sem alterar o serviço | `PoliticaReposicaoTest`, `ReposicaoAteMinimoTest` |
+| **Observer** | Comportamento | O serviço precisa avisar do estoque mínimo sem saber quem vai mostrar o aviso | `AlertaEstoqueListener`, `EstoqueService.adicionarOuvinte`, `AlertaConsole`, `AlertaLogAdapter` | Novos destinos para o alerta sem mexer no serviço | `EstoqueServiceTest.alertaAoAtingirMinimo` |
+| **Facade** | Estrutural | O controller precisaria montar e conhecer serviço, política e ouvintes | `EstoqueFacade`, usada por `Main` e `DemonstracaoEstoque` | O controller depende de uma classe só. Trocar a persistência muda só o `Main` | `EstoqueFacadeTest` |
+| **Adapter** | Estrutural | Registrar os alertas num arquivo de log usando o `java.util.logging.Logger`, cuja interface é diferente da `AlertaEstoqueListener` | `AlertaLogAdapter` implementa `AlertaEstoqueListener` e repassa para `Logger.log` | A biblioteca de log é usada como ouvinte sem alterar o serviço nem a biblioteca | `AlertaLogAdapterTest` |
+
+Alternativas consideradas: um `switch` com o tipo de política no serviço (Strategy), chamar o
+console direto do serviço (Observer), o controller usar o `EstoqueService` direto (Facade) e
+escrever o arquivo de log à mão dentro de um ouvinte (Adapter).
+
+### Extensão com Strategy
+
+A política `ReposicaoAteMinimo` (compra só o que falta para passar do mínimo) foi adicionada depois
+das outras duas.
+
+* **Acrescentado:** `ReposicaoAteMinimo` e `ReposicaoAteMinimoTest`.
+* **Modificado:** só o passo 11 da `DemonstracaoEstoque`, para mostrar a nova política.
+* **Reutilizado sem mudança:** `PoliticaReposicao`, `EstoqueService`, `EstoqueFacade`, `AlertaEstoque` e os ouvintes.
 
 ## Diagrama de classes
 
@@ -97,7 +136,45 @@ Os testes de acesso negado estão em `ControleAcessoTest`.
 
 ![Diagrama de classes: serviço, repositório e padrões](docs/uml/diagrama-camadas.png)
 
-## Validação e documentação complementar
+## Como executar
+
+Requisitos: Java 17 e Maven.
+
+```bash
+git clone https://github.com/jpablopng/aps-gerenciamento-estoque.git
+cd aps-gerenciamento-estoque
+
+mvn test
+mvn -q compile exec:java
+```
+
+Na primeira execução, o sistema roda o roteiro de demonstração com o produto fictício `MON-24`
+(Monitor 24 polegadas): cadastro, entrada, reserva, tentativas acima do disponível, confirmação
+duplicada, alerta, troca de política e acesso negado. Ao executar de novo, ele mostra os dados
+recuperados do arquivo, provando a persistência.
+
+**Para voltar à situação inicial**, apague a pasta `dados/runtime` e execute de novo:
+
+```bash
+rm -rf dados/runtime
+```
+
+## Testes
+
+Os testes usam JUnit 5 e rodam com `mvn test`. Cobrem as regras RN01 a RN07, com casos de sucesso,
+violação, valores de fronteira, acesso negado, transição de estado proibida, falha no meio da
+gravação e recuperação após reiniciar.
+
+| Classe de teste | O que verifica |
+|---|---|
+| `QuantidadeTest`, `SaldoEstoqueTest`, `ReservaTest` | Regras do domínio (RN01 a RN04) |
+| `EstoqueServiceTest` | Casos de uso, alerta, política e tudo ou nada (RN01 a RN06) |
+| `ControleAcessoTest` | Perfis e acesso negado (RN07) |
+| `EstoqueEmArquivoTest`, `EstoqueEmMemoriaTest` | Persistência, gravação protegida e recuperação |
+| `PoliticaReposicaoTest`, `ReposicaoAteMinimoTest` | Strategy e a extensão |
+| `EstoqueFacadeTest`, `AlertaLogAdapterTest` | Facade e Adapter |
+
+## Documentação complementar
 
 - [Validação: defeitos intencionais e antes/depois](docs/validacao.md)
 - [Declaração de uso de IA](docs/uso-ia.md)

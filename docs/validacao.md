@@ -11,7 +11,7 @@ Metodologia: cada defeito foi inserido isoladamente no código de produção, a 
 ### Defeito 1 — Validação de estoque ignorando unidades reservadas
 
 - **Local:** `src/main/java/br/ufpb/aps/estoque/model/SaldoEstoque.java` (`exigirDisponivel`)
-- **Regra violada:** RN03 / RN08 — reserva e saída direta só podem consumir o saldo **disponível** (`físico - reservado`), nunca unidades já reservadas.
+- **Regra violada:** RN03 — reserva e saída direta só podem consumir o saldo **disponível** (`físico - reservado`), nunca unidades já reservadas.
 - **Defeito injetado:** trocar a comparação de `disponivel.menorQue(quantidade)` para `fisico.menorQue(quantidade)`.
 
 ```diff
