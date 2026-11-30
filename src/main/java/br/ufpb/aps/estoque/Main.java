@@ -3,6 +3,7 @@ package br.ufpb.aps.estoque;
 import br.ufpb.aps.estoque.controller.AlertaConsole;
 import br.ufpb.aps.estoque.controller.AlertaLogAdapter;
 import br.ufpb.aps.estoque.controller.DemonstracaoEstoque;
+import br.ufpb.aps.estoque.controller.MenuConsole;
 import br.ufpb.aps.estoque.repository.arquivo.DadosDemonstracao;
 import br.ufpb.aps.estoque.repository.arquivo.EstoqueEmArquivo;
 import br.ufpb.aps.estoque.service.EstoqueFacade;
@@ -44,7 +45,11 @@ public class Main {
                 new AlertaConsole(System.out),
                 new AlertaLogAdapter(loggerDeAlertas(pastaDados.resolve("alertas.log"))));
 
-        new DemonstracaoEstoque(estoque, System.out).executar();
+        if (Arrays.asList(args).contains("--demo")) {
+            new DemonstracaoEstoque(estoque, System.out).executar();
+        } else {
+            new MenuConsole(estoque, System.in, System.out).executar();
+        }
     }
 
     private static Logger loggerDeAlertas(Path arquivo) throws IOException {
