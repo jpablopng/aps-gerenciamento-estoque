@@ -1,5 +1,6 @@
 package br.ufpb.aps.estoque.controller;
 
+import br.ufpb.aps.estoque.model.RegraNegocioException;
 import br.ufpb.aps.estoque.service.EstoqueFacade;
 
 import java.io.BufferedReader;
@@ -44,11 +45,15 @@ public class MenuConsole {
 
     /** @return {@code false} quando o usuário pediu para sair. */
     private boolean tratarOpcao(String opcao) {
-        switch (opcao) {
-            case "0" -> {
-                return false;
+        try {
+            switch (opcao) {
+                case "0" -> {
+                    return false;
+                }
+                default -> saida.println("Opção inválida: \"" + opcao + "\". Escolha um número de 0 a 8.");
             }
-            default -> saida.println("Opção inválida: \"" + opcao + "\". Escolha um número de 0 a 8.");
+        } catch (EntradaInvalidaException | RegraNegocioException | IllegalArgumentException e) {
+            saida.println("Não foi possível concluir: " + e.getMessage());
         }
         return true;
     }
@@ -64,6 +69,37 @@ public class MenuConsole {
             return linha.trim();
         } catch (IOException e) {
             throw new EntradaEncerradaException();
+        }
+    }
+
+    private int lerInteiro(String pergunta) {
+        String texto = ler(pergunta);
+        try {
+            int valor = Integer.parseInt(texto);
+            if (valor < 0) {
+                throw new EntradaInvalidaException("o valor não pode ser negativo.");
+            }
+            return valor;
+        } catch (NumberFormatException e) {
+            throw new EntradaInvalidaException("\"" + texto + "\" não é um número inteiro válido.");
+        }
+    }
+
+    private long lerLong(String pergunta) {
+        String texto = ler(pergunta);
+        try {
+            return Long.parseLong(texto);
+        } catch (NumberFormatException e) {
+            throw new EntradaInvalidaException("\"" + texto + "\" não é um número válido.");
+        }
+    }
+
+    /** Dado digitado que não pôde ser interpretado (texto no lugar de número, por exemplo). */
+    private static class EntradaInvalidaException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        EntradaInvalidaException(String mensagem) {
+            super(mensagem);
         }
     }
 
