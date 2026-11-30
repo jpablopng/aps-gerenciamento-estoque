@@ -84,7 +84,7 @@ Consultar saldo e histórico não exige permissão.
 ### Limitações conhecidas
 
 * Não há edição nem exclusão de produto.
-* Um usuário de cada perfil é criado pela própria aplicação; não há login com senha.
+* Não há login com senha: o perfil (Gerente ou Operador) e o nome são escolhidos no início do menu, sem autenticação.
 * Sem venda, pagamento e faturamento, que eram do projeto original.
 
 ## Arquitetura
@@ -97,7 +97,7 @@ para trocar a persistência e a política de reposição nos testes sem mexer no
 | `model` | Entidades, objetos de valor, estados e regras do domínio | `Produto`, `Quantidade`, `SaldoEstoque`, `Reserva`, `StatusReserva`, `Movimentacao`, `Usuario`, `Perfil`, `Permissao` |
 | `service` | Casos de uso, autorização, alerta e política de reposição | `EstoqueService`, `EstoqueFacade`, `PoliticaReposicao` e implementações, `AlertaEstoqueListener` |
 | `repository` | Contrato de persistência e implementações | `EstoqueRepository`, `Transacao`, `EstoqueEmArquivo`, `EstoqueEmMemoria` |
-| `controller` | Interação com o usuário e saída no console | `DemonstracaoEstoque`, `AlertaConsole`, `AlertaLogAdapter` |
+| `controller` | Interação com o usuário e saída no console | `MenuConsole`, `DemonstracaoEstoque`, `AlertaConsole`, `AlertaLogAdapter` |
 
 O `Main` só cria e conecta os componentes. O controller fala apenas com a `EstoqueFacade` e nunca
 acessa o repositório.
@@ -135,7 +135,7 @@ as reservas ativas.
 |---|---|---|---|---|---|
 | **Strategy** | Comportamento | O critério de reposição muda conforme a loja, e não pode ficar preso num `if` dentro do serviço | `PoliticaReposicao` com `ReposicaoAteNivelAlvo`, `ReposicaoPorLoteFixo` e `ReposicaoAteMinimo`. Usada em `EstoqueService.verificarEstoqueMinimo` e trocada em `trocarPoliticaReposicao` | Política nova entra sem alterar o serviço | `PoliticaReposicaoTest`, `ReposicaoAteMinimoTest` |
 | **Observer** | Comportamento | O serviço precisa avisar do estoque mínimo sem saber quem vai mostrar o aviso | `AlertaEstoqueListener`, `EstoqueService.adicionarOuvinte`, `AlertaConsole`, `AlertaLogAdapter` | Novos destinos para o alerta sem mexer no serviço | `EstoqueServiceTest.alertaAoAtingirMinimo` |
-| **Facade** | Estrutural | O controller precisaria montar e conhecer serviço, política e ouvintes | `EstoqueFacade`, usada por `Main` e `DemonstracaoEstoque` | O controller depende de uma classe só. Trocar a persistência muda só o `Main` | `EstoqueFacadeTest` |
+| **Facade** | Estrutural | O controller precisaria montar e conhecer serviço, política e ouvintes | `EstoqueFacade`, usada por `Main`, `MenuConsole` e `DemonstracaoEstoque` | O controller depende de uma classe só. Trocar a persistência muda só o `Main` | `EstoqueFacadeTest` |
 | **Adapter** | Estrutural | Registrar os alertas num arquivo de log usando o `java.util.logging.Logger`, cuja interface é diferente da `AlertaEstoqueListener` | `AlertaLogAdapter` implementa `AlertaEstoqueListener` e repassa para `Logger.log` | A biblioteca de log é usada como ouvinte sem alterar o serviço nem a biblioteca | `AlertaLogAdapterTest` |
 
 Alternativas consideradas: um `switch` com o tipo de política no serviço (Strategy), chamar o
@@ -169,15 +169,48 @@ mvn test
 mvn -q compile exec:java
 ```
 
-Na primeira execução, o sistema carrega os dados fictícios de `dados/demo` e roda o roteiro de
-demonstração com o produto `MON-24` (Monitor 24 polegadas): cadastro, entrada, reserva, tentativas
+Na primeira execução, o sistema copia os dados fictícios de `dados/demo` para `dados/runtime` e
+abre o **menu interativo** no console.
+
+### Menu interativo
+
+Ao iniciar, o menu pergunta quem está operando (Gerente ou Operador) e um nome (Enter usa o nome do
+perfil). Depois o usuário escolhe a operação:
+
+| Opção | Operação | Quem pode |
+|:---:|---|---|
+| 1 | Cadastrar produto | Gerente |
+| 2 | Dar entrada | Operador, Gerente |
+| 3 | Reservar | Operador, Gerente |
+| 4 | Confirmar reserva | Operador, Gerente |
+| 5 | Cancelar reserva | Operador, Gerente |
+| 6 | Dar saída | Operador, Gerente |
+| 7 | Consultar saldo | Todos |
+| 8 | Trocar usuário | Todos |
+| 0 | Sair | Todos |
+
+Opções inválidas, texto no lugar de número e quantidades negativas mostram uma mensagem e voltam ao
+menu. Erros de regra de negócio (acesso negado, estoque insuficiente, reserva já confirmada) também
+aparecem como mensagem, sem derrubar o programa, e o alerta de estoque mínimo continua sendo exibido.
+Para testar com os dados fictícios, consulte o saldo de um produto como `TEC-MEC` ou `MOU-SF`.
+
+### Roteiro de demonstração
+
+Para rodar o roteiro fixo, use o argumento `--demo`:
+
+```bash
+mvn -q compile exec:java -Dexec.args="--demo"
+```
+
+O roteiro usa o produto `MON-24` (Monitor 24 polegadas): cadastro, entrada, reserva, tentativas
 acima do disponível, confirmação duplicada, alerta, troca de política e acesso negado. Ao executar
 de novo, ele mostra os dados recuperados do arquivo, provando a persistência.
 
 ### Como resetar os dados
 
 Resetar apaga tudo o que foi gerado em `dados/runtime` (estoque e log de alertas) e volta aos dados
-fictícios de `dados/demo`. Na próxima execução, o roteiro da demonstração roda do começo.
+fictícios de `dados/demo`. Na próxima execução, o menu abre com os dados fictícios de volta e, com `--demo`, o roteiro da
+demonstração roda do começo.
 
 * **Pelo Maven:** rode o programa com o argumento `--resetar`:
 
@@ -211,6 +244,7 @@ gravação e recuperação após reiniciar.
 | `DadosDemonstracaoTest` | Dados fictícios de `dados/demo` consistentes, primeira carga e reset |
 | `PoliticaReposicaoTest`, `ReposicaoAteMinimoTest` | Strategy e a extensão |
 | `EstoqueFacadeTest`, `AlertaLogAdapterTest` | Facade e Adapter |
+| `MenuConsoleTest` | Menu interativo: fluxo do Gerente, reserva, confirmação e cancelamento, saída, acesso negado, entradas inválidas, troca de usuário e fim da entrada |
 
 ## Documentação complementar
 
