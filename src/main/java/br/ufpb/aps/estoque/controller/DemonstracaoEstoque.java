@@ -5,6 +5,7 @@ import br.ufpb.aps.estoque.model.Perfil;
 import br.ufpb.aps.estoque.model.RegraNegocioException;
 import br.ufpb.aps.estoque.model.Usuario;
 import br.ufpb.aps.estoque.service.EstoqueFacade;
+import br.ufpb.aps.estoque.service.ReposicaoAteMinimo;
 import br.ufpb.aps.estoque.service.ReposicaoPorLoteFixo;
 
 import java.io.PrintStream;
@@ -76,6 +77,12 @@ public class DemonstracaoEstoque {
         mostrarSaldo();
         estoque.cancelarReserva(operador, outra);
         saida.println("   Reserva " + outra + " cancelada, unidade devolvida ao disponível.");
+        mostrarSaldo();
+
+        passo("11. Extensão: Gerente troca para a nova política e o Operador reserva 1");
+        estoque.trocarPoliticaReposicao(gerente, new ReposicaoAteMinimo());
+        long ultima = estoque.reservar(operador, PRODUTO, 1);
+        estoque.cancelarReserva(operador, ultima);
         mostrarSaldo();
 
         mostrarHistorico();
