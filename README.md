@@ -15,7 +15,7 @@ Tema: Gerenciamento de Estoque
 | Foto | Nome completo | E-mail institucional | Usuário GitHub |
 |:---:|---|---|---|
 | <img src="docs/fotos/pablo.jpg" width="90" alt="João Pablo da Silva"> | João Pablo da Silva | joao.pablo@dcx.ufpb.br | [@jpablopng](https://github.com/jpablopng) |
-| <img src="docs/fotos/luigi.jpg" width="90" alt="Luigi Truglio Amarante Chaves"> | Luigi Truglio Amarante Chaves | luigi.truglio@dcx.ufpb.br | [@luigidcx](https://github.com/luigidcx) |
+| <img src="docs/fotos/luigi.jpg" width="90" alt="Luigi Truglio Amarante Chaves"> | Luigi Truglio Amarante Chaves | luigi.truglio@dcx.ufpb.br | [@luigidcx](https://github.com/luigidcx) e [@luigitruglioac](https://github.com/luigitruglioac) |
 | <img src="docs/fotos/alex.jpg" width="90" alt="Alex Renovato"> | Alex Renovato | alex.renovato@dcx.ufpb.br | [@AlexRenovato](https://github.com/AlexRenovato) |
 | <img src="docs/fotos/pedro.jpg" width="90" alt="Pedro Filho"> | Pedro Filho | pedro.fernandes@dcx.ufpb.br | [@PedroFernandes-fa](https://github.com/PedroFernandes-fa) |
 
