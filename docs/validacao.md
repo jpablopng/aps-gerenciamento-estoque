@@ -84,78 +84,47 @@ Metodologia: cada defeito foi inserido isoladamente no código de produção, a 
 ## 2. Melhoria no projeto: antes e depois
 
 ### Problema anterior
-Na versão inicial (commit `8a09097`), o `Main` conectava o `EstoqueService` ao repositório `EstoqueEmMemoria`. Todos os produtos, saldos, reservas e movimentações existiam apenas na RAM e eram perdidos ao encerrar o programa, sem proteção contra falhas de gravação.
+Na versão da Parcial 02 (commit `8a09097`), quem usava o estoque precisava conhecer e montar várias peças: o `Main` criava o `EstoqueService`, escolhia a política de reposição e registrava os ouvintes de alerta um a um, e a `DemonstracaoEstoque` dependia diretamente do `EstoqueService`. Qualquer mudança no serviço ou na forma de montar o sistema obrigava a mexer na camada de interação.
 
-### Antes (`Main.java` e `EstoqueEmMemoria.java`)
+### Antes (`Main.java` e `DemonstracaoEstoque.java`, commit `8a09097`)
 
 ```java
-// Main.java (antes)
-EstoqueService estoque = new EstoqueService(
-        new EstoqueEmMemoria(), new ReposicaoAteNivelAlvo(2));
+EstoqueService estoque = new EstoqueService(new EstoqueEmMemoria(), new ReposicaoAteNivelAlvo(2));
+estoque.adicionarOuvinte(new AlertaConsole(System.out));
+
+new DemonstracaoEstoque(estoque, System.out).executar();
 ```
 
 ```java
-// EstoqueEmMemoria.java (antes — persiste apenas nos mapas em memória)
-@Override
-public synchronized <T> T emTransacao(Function<Transacao, T> trabalho) {
-    Rascunho rascunho = new Rascunho();
-    T resultado = trabalho.apply(rascunho);
-    rascunho.confirmar();
-    return resultado;
-}
+public DemonstracaoEstoque(EstoqueService estoque, PrintStream saida) { ... }
 ```
 
-### Depois (`Main.java` e `EstoqueEmArquivo.java` — commit `bff3b19`)
+### Depois (`EstoqueFacade`, commit `ccadd4f`, e versão atual do `Main`)
 
 ```java
-// Main.java (depois)
-Path arquivoEstoque = Path.of("dados", "runtime", "estoque.txt");
-EstoqueService estoque = new EstoqueService(
-        new EstoqueEmArquivo(arquivoEstoque), new ReposicaoAteNivelAlvo(2));
-```
-
-```java
-// EstoqueEmArquivo.java (depois — gravação protegida antes de confirmar memória)
-@Override
-public synchronized <T> T emTransacao(Function<Transacao, T> trabalho) {
-    Rascunho rascunho = new Rascunho();
-    T resultado = trabalho.apply(rascunho);
-    EstadoEstoque proximoEstado = rascunho.gerarSnapshot();
-    gravarProtegido(FormatoArquivoEstoque.serializar(proximoEstado));
-    rascunho.confirmar();
-    return resultado;
-}
-
-private void gravarProtegido(String conteudo) {
-    byte[] dados = conteudo.getBytes(StandardCharsets.UTF_8);
-    Path diretorio = arquivo.getParent();
-    Path temporario = null;
-    boolean movido = false;
-    try {
-        if (diretorio != null) {
-            Files.createDirectories(diretorio);
-        }
-        temporario = Files.createTempFile(diretorio, arquivo.getFileName().toString() + ".", ".tmp");
-        escreverESincronizar(temporario, dados); // FileChannel.force(true)
-        substituirArquivo(temporario, arquivo);  // Files.move(..., ATOMIC_MOVE)
-        movido = true;
-    } catch (IOException e) {
-        throw new FalhaDePersistenciaException("Falha ao gravar arquivo de estoque: " + arquivo, e);
-    } finally {
-        if (!movido && temporario != null) {
-            try {
-                Files.deleteIfExists(temporario);
-            } catch (IOException ignored) {
-            }
-        }
+public EstoqueFacade(EstoqueRepository repositorio, PoliticaReposicao politica,
+                     AlertaEstoqueListener... ouvintes) {
+    this.servico = new EstoqueService(repositorio, politica);
+    for (AlertaEstoqueListener ouvinte : ouvintes) {
+        servico.adicionarOuvinte(ouvinte);
     }
 }
 ```
 
-Hoje o `Main` cria o mesmo `EstoqueEmArquivo`, mas entrega para a `EstoqueFacade` em vez de usar o `EstoqueService` direto.
+```java
+EstoqueFacade estoque = new EstoqueFacade(new EstoqueEmArquivo(arquivoEstoque),
+        new ReposicaoAteNivelAlvo(2),
+        new AlertaConsole(System.out),
+        new AlertaLogAdapter(loggerDeAlertas(pastaDados.resolve("alertas.log"))));
+```
+
+```java
+public MenuConsole(EstoqueFacade estoque, InputStream entrada, PrintStream saida) { ... }
+public DemonstracaoEstoque(EstoqueFacade estoque, PrintStream saida) { ... }
+```
 
 ### Ganhos obtidos
-- **Continuidade após reinício:** produtos, saldos, reservas, histórico de movimentações e contadores de IDs são recarregados automaticamente de `dados/runtime/estoque.txt`.
-- **Proteção contra corrupção:** escrita completa em `.tmp` + `FileChannel.force(true)` + substituição atômica preserva o arquivo anterior caso ocorra falha no meio da gravação.
-- **Baixo acoplamento mantido:** `EstoqueService` não precisou de alteração alguma porque depende apenas da interface `EstoqueRepository`.
-- **Cobertura de testes:** 8 testes em `EstoqueEmArquivoTest` validam recuperação após reinício, rollback, gravação protegida e arquivo corrompido.
+- **Menos acoplamento:** `MenuConsole` e `DemonstracaoEstoque` dependem só da `EstoqueFacade`; não conhecem `EstoqueService`, `PoliticaReposicao`, `AlertaEstoqueListener` nem o repositório.
+- **Prova na prática:** quando a persistência em arquivo entrou (`bff3b19`), a troca de `EstoqueEmMemoria` por `EstoqueEmArquivo` foi feita só no `Main`. Depois, o console interativo foi criado usando apenas a Facade, sem precisar saber como o sistema é montado.
+- **Regras continuam no lugar certo:** a Facade só repassa as chamadas; permissões, saldo e alerta seguem no `EstoqueService`.
+- **Cobertura de testes:** `EstoqueFacadeTest` verifica o fluxo completo pela Facade, o alerta chegando ao ouvinte passado no construtor e que as permissões dos perfis continuam valendo.
