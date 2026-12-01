@@ -84,7 +84,7 @@ Metodologia: cada defeito foi inserido isoladamente no código de produção, a 
 ## 2. Melhoria no projeto: antes e depois
 
 ### Problema anterior
-Na versão da Parcial 02 (commit `8a09097`), quem usava o estoque precisava conhecer e montar várias peças: o `Main` criava o `EstoqueService`, escolhia a política de reposição e registrava os ouvintes de alerta um a um, e a `DemonstracaoEstoque` dependia diretamente do `EstoqueService`. Qualquer mudança no serviço ou na forma de montar o sistema obrigava a mexer na camada de interação.
+Antes da Facade (commit `8a09097`), quem usava o estoque precisava conhecer e montar várias peças: o `Main` criava o `EstoqueService`, escolhia a política de reposição e registrava o ouvinte de alerta, e a `DemonstracaoEstoque` dependia diretamente do `EstoqueService`. Qualquer mudança no serviço ou na forma de montar o sistema obrigava a mexer na camada de interação.
 
 ### Antes (`Main.java` e `DemonstracaoEstoque.java`, commit `8a09097`)
 
