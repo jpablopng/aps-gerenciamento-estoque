@@ -3,22 +3,20 @@ package br.ufpb.aps.estoque.controller;
 import br.ufpb.aps.estoque.service.AlertaEstoque;
 import br.ufpb.aps.estoque.service.AlertaEstoqueListener;
 
-import java.io.PrintStream;
+import javax.swing.JOptionPane;
 
-/** Mostra no console os alertas de estoque mínimo (ouvinte do Observer). */
+/** Mostra numa janela os alertas de estoque mínimo (Observer). */
 public class AlertaConsole implements AlertaEstoqueListener {
-
-    private final PrintStream saida;
-
-    public AlertaConsole(PrintStream saida) {
-        this.saida = saida;
-    }
 
     @Override
     public void estoqueMinimoAtingido(AlertaEstoque alerta) {
-        saida.printf("   [ALERTA] %s chegou ao estoque mínimo: disponível %s, mínimo %s. "
-                        + "Sugestão (%s): comprar %s.%n",
+        String mensagem = String.format(
+                "%s chegou ao estoque mínimo.%n%n"
+                        + "Disponível: %s%n"
+                        + "Mínimo: %s%n"
+                        + "Sugestão (%s): comprar %s.",
                 alerta.produto(), alerta.saldo().disponivel(), alerta.produto().estoqueMinimo(),
                 alerta.criterio(), alerta.reposicaoSugerida());
+        JOptionPane.showMessageDialog(null, mensagem, "Alerta de estoque", JOptionPane.WARNING_MESSAGE);
     }
 }
