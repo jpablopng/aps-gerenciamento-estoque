@@ -5,53 +5,64 @@ import br.ufpb.aps.estoque.model.RegraNegocioException;
 import br.ufpb.aps.estoque.model.Usuario;
 import br.ufpb.aps.estoque.service.EstoqueFacade;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
+import javax.swing.JOptionPane;
 
+/**
+ * Menu do estoque com janelas (JOptionPane).
+ *
+ * Usa as mesmas operações do {@link EstoqueFacade}; só muda a forma de mostrar
+ * as mensagens e de pedir os dados ao usuário.
+ *
+ * Cancelar ou fechar uma janela de pergunta desiste da operação e volta ao menu.
+ * Cancelar ou fechar o menu principal encerra o programa.
+ */
 public class MenuConsole {
 
+    private static final String TITULO = "Gerenciamento de Estoque";
+
+    private static final String[] OPCOES_MENU = {
+            "1. Cadastrar produto",
+            "2. Dar entrada",
+            "3. Reservar",
+            "4. Confirmar reserva",
+            "5. Cancelar reserva",
+            "6. Dar saída",
+            "7. Consultar saldo",
+            "8. Trocar usuário",
+            "0. Sair"
+    };
+
     private final EstoqueFacade estoque;
-    private final BufferedReader entrada;
-    private final PrintStream saida;
     private Usuario usuario;
 
-    public MenuConsole(EstoqueFacade estoque, InputStream entrada, PrintStream saida) {
+    public MenuConsole(EstoqueFacade estoque) {
         this.estoque = estoque;
-        this.entrada = new BufferedReader(new InputStreamReader(entrada, StandardCharsets.UTF_8));
-        this.saida = saida;
     }
 
-    /** Executa o menu em loop até o usuário escolher "Sair" ou a entrada acabar. */
+    /** Executa o menu em loop até o usuário escolher "Sair" ou fechar a janela do menu. */
     public void executar() {
-        try {
-            usuario = escolherUsuario();
-            boolean continuar = true;
-            while (continuar) {
-                mostrarMenu();
-                continuar = tratarOpcao(ler("Opção: "));
-            }
-        } catch (EntradaEncerradaException e) {
-            saida.println();
+        usuario = escolherUsuario();
+        if (usuario == null) {
+            return;
         }
-        saida.println("Encerrando o menu.");
+        boolean continuar = true;
+        while (continuar) {
+            String opcao = mostrarMenu();
+            continuar = opcao != null && tratarOpcao(opcao.substring(0, 1));
+        }
     }
 
-    private void mostrarMenu() {
-        saida.println();
-        saida.println("=== Menu de Estoque | Usuário: " + usuario + " ===");
-        saida.println("1. Cadastrar produto");
-        saida.println("2. Dar entrada");
-        saida.println("3. Reservar");
-        saida.println("4. Confirmar reserva");
-        saida.println("5. Cancelar reserva");
-        saida.println("6. Dar saída");
-        saida.println("7. Consultar saldo");
-        saida.println("8. Trocar usuário");
-        saida.println("0. Sair");
+    /** @return a opção escolhida (ex.: "1. Cadastrar produto") */
+    private String mostrarMenu() {
+        Object escolha = JOptionPane.showInputDialog(
+                null,
+                "Usuário: " + usuario + "\n\nEscolha uma operação:",
+                TITULO,
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                OPCOES_MENU,
+                OPCOES_MENU[0]);
+        return (String) escolha;
     }
 
     /** @return {@code false} quando o usuário pediu para sair. */
@@ -65,97 +76,111 @@ public class MenuConsole {
                 case "5" -> cancelarReserva();
                 case "6" -> darSaida();
                 case "7" -> consultarSaldo();
-                case "8" -> usuario = escolherUsuario();
+                case "8" -> trocarUsuario();
                 case "0" -> {
                     return false;
                 }
-                default -> saida.println("Opção inválida: \"" + opcao + "\". Escolha um número de 0 a 8.");
+                default -> erro("Opção inválida: \"" + opcao + "\".");
             }
+        } catch (OperacaoCanceladaException e) {
+            // o usuário desistiu no meio da operação: volta ao menu sem mensagem
         } catch (EntradaInvalidaException | RegraNegocioException | IllegalArgumentException e) {
-            saida.println("Não foi possível concluir: " + e.getMessage());
+            erro("Não foi possível concluir: " + e.getMessage());
         }
         return true;
     }
 
     private void cadastrarProduto() {
-        String codigo = ler("Código do produto: ");
-        String nome = ler("Nome do produto: ");
-        int minimo = lerInteiro("Estoque mínimo: ");
+        String codigo = ler("Código do produto:");
+        String nome = ler("Nome do produto:");
+        int minimo = lerInteiro("Estoque mínimo:");
         estoque.cadastrarProduto(usuario, codigo, nome, minimo);
-        saida.println("Produto " + codigo + " cadastrado.");
+        info("Produto " + codigo + " cadastrado.");
     }
 
     private void darEntrada() {
-        String codigo = ler("Código do produto: ");
-        int quantidade = lerInteiro("Quantidade de entrada: ");
+        String codigo = ler("Código do produto:");
+        int quantidade = lerInteiro("Quantidade de entrada:");
         estoque.darEntrada(usuario, codigo, quantidade);
-        saida.println("Entrada registrada. Saldo: " + estoque.saldo(codigo));
+        info("Entrada registrada.\nSaldo: " + estoque.saldo(codigo));
     }
 
     private void reservar() {
-        String codigo = ler("Código do produto: ");
-        int quantidade = lerInteiro("Quantidade a reservar: ");
+        String codigo = ler("Código do produto:");
+        int quantidade = lerInteiro("Quantidade a reservar:");
         long reserva = estoque.reservar(usuario, codigo, quantidade);
-        saida.println("Reserva " + reserva + " criada. Saldo: " + estoque.saldo(codigo));
+        info("Reserva " + reserva + " criada.\nSaldo: " + estoque.saldo(codigo));
     }
 
     private void confirmarReserva() {
-        long id = lerLong("Número da reserva: ");
+        long id = lerLong("Número da reserva:");
         estoque.confirmarReserva(usuario, id);
-        saida.println("Reserva " + id + " confirmada.");
+        info("Reserva " + id + " confirmada.");
     }
 
     private void cancelarReserva() {
-        long id = lerLong("Número da reserva: ");
+        long id = lerLong("Número da reserva:");
         estoque.cancelarReserva(usuario, id);
-        saida.println("Reserva " + id + " cancelada.");
+        info("Reserva " + id + " cancelada.");
     }
 
     private void darSaida() {
-        String codigo = ler("Código do produto: ");
-        int quantidade = lerInteiro("Quantidade de saída: ");
+        String codigo = ler("Código do produto:");
+        int quantidade = lerInteiro("Quantidade de saída:");
         estoque.darSaida(usuario, codigo, quantidade);
-        saida.println("Saída registrada. Saldo: " + estoque.saldo(codigo));
+        info("Saída registrada.\nSaldo: " + estoque.saldo(codigo));
     }
 
     private void consultarSaldo() {
-        String codigo = ler("Código do produto: ");
-        saida.println("Saldo de " + codigo + ": " + estoque.saldo(codigo));
+        String codigo = ler("Código do produto:");
+        info("Saldo de " + codigo + ": " + estoque.saldo(codigo));
     }
 
-    private Usuario escolherUsuario() {
-        while (true) {
-            saida.println();
-            saida.println("Quem está operando o sistema?");
-            saida.println("1. Gerente");
-            saida.println("2. Operador");
-            String opcao = ler("Perfil: ");
-            Perfil perfil = switch (opcao) {
-                case "1" -> Perfil.GERENTE;
-                case "2" -> Perfil.OPERADOR;
-                default -> null;
-            };
-            if (perfil == null) {
-                saida.println("Opção inválida: \"" + opcao + "\". Digite 1 ou 2.");
-                continue;
-            }
-            String nome = ler("Nome (Enter para \"" + perfil.rotulo() + "\"): ");
-            return new Usuario(nome.isBlank() ? perfil.rotulo() : nome, perfil);
+    private void trocarUsuario() {
+        Usuario novo = escolherUsuario();
+        if (novo != null) {
+            usuario = novo;
         }
     }
+
+    /** @return o usuário escolhido, ou {@code null} se o usuário fechou alguma das janelas. */
+    private Usuario escolherUsuario() {
+        Perfil[] perfis = {Perfil.GERENTE, Perfil.OPERADOR};
+        Object[] botoes = {Perfil.GERENTE.rotulo(), Perfil.OPERADOR.rotulo()};
+
+        int escolha = JOptionPane.showOptionDialog(
+                null,
+                "Quem está operando o sistema?",
+                TITULO,
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                botoes,
+                botoes[0]);
+        if (escolha < 0) {
+            return null;
+        }
+
+        Perfil perfil = perfis[escolha];
+        String nome = JOptionPane.showInputDialog(
+                null,
+                "Nome (deixe em branco para \"" + perfil.rotulo() + "\"):",
+                TITULO,
+                JOptionPane.QUESTION_MESSAGE);
+        if (nome == null) {
+            return null;
+        }
+        return new Usuario(nome.isBlank() ? perfil.rotulo() : nome, perfil);
+    }
+
+    // ---- entrada e saída de dados -------------------------------------------------------------
 
     private String ler(String pergunta) {
-        saida.print(pergunta);
-        saida.flush();
-        try {
-            String linha = entrada.readLine();
-            if (linha == null) {
-                throw new EntradaEncerradaException();
-            }
-            return linha.trim();
-        } catch (IOException e) {
-            throw new EntradaEncerradaException();
+        String texto = JOptionPane.showInputDialog(null, pergunta, TITULO, JOptionPane.QUESTION_MESSAGE);
+        if (texto == null) {
+            throw new OperacaoCanceladaException();
         }
+        return texto.trim();
     }
 
     private int lerInteiro(String pergunta) {
@@ -180,6 +205,14 @@ public class MenuConsole {
         }
     }
 
+    private void info(String mensagem) {
+        JOptionPane.showMessageDialog(null, mensagem, TITULO, JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void erro(String mensagem) {
+        JOptionPane.showMessageDialog(null, mensagem, TITULO, JOptionPane.ERROR_MESSAGE);
+    }
+
     /** Dado digitado que não pôde ser interpretado (texto no lugar de número, por exemplo). */
     private static class EntradaInvalidaException extends RuntimeException {
         private static final long serialVersionUID = 1L;
@@ -189,8 +222,8 @@ public class MenuConsole {
         }
     }
 
-    /** A entrada acabou (Ctrl+D / fim do arquivo): o menu deve encerrar sem erro. */
-    private static class EntradaEncerradaException extends RuntimeException {
+    /** O usuário clicou em Cancelar ou fechou uma janela de pergunta. */
+    private static class OperacaoCanceladaException extends RuntimeException {
         private static final long serialVersionUID = 1L;
     }
 }
