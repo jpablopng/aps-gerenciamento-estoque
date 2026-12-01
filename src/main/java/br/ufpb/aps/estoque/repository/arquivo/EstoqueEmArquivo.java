@@ -104,7 +104,6 @@ public class EstoqueEmArquivo implements EstoqueRepository {
         byte[] dados = conteudo.getBytes(StandardCharsets.UTF_8);
         Path diretorio = arquivo.getParent();
         Path temporario = null;
-        boolean movido = false;
         try {
             if (diretorio != null) {
                 Files.createDirectories(diretorio);
@@ -112,18 +111,23 @@ public class EstoqueEmArquivo implements EstoqueRepository {
             temporario = Files.createTempFile(diretorio, arquivo.getFileName().toString() + ".", ".tmp");
             escreverESincronizar(temporario, dados);
             substituirArquivo(temporario, arquivo);
-            movido = true;
         } catch (IOException e) {
-            throw new FalhaDePersistenciaException("Falha ao gravar arquivo de estoque: " + arquivo, e);
-        } finally {
-            if (!movido && temporario != null) {
-                try {
-                    Files.deleteIfExists(temporario);
-                } catch (IOException ignored) {
-                    // Melhor esforço para não deixar arquivo temporário órfão.
-                }
+            throw apagarTemporario(new FalhaDePersistenciaException("Falha ao gravar arquivo de estoque: " + arquivo, e),
+                    temporario);
+        } catch (RuntimeException e) {
+            throw apagarTemporario(e, temporario);
+        }
+    }
+
+    private static <E extends RuntimeException> E apagarTemporario(E falha, Path temporario) {
+        if (temporario != null) {
+            try {
+                Files.deleteIfExists(temporario);
+            } catch (IOException erroAoApagar) {
+                falha.addSuppressed(erroAoApagar);
             }
         }
+        return falha;
     }
 
     protected void escreverESincronizar(Path temporario, byte[] dados) throws IOException {
