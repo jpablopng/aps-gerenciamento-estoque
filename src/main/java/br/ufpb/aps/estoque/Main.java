@@ -9,6 +9,7 @@ import br.ufpb.aps.estoque.repository.arquivo.EstoqueEmArquivo;
 import br.ufpb.aps.estoque.service.EstoqueFacade;
 import br.ufpb.aps.estoque.service.ReposicaoAteNivelAlvo;
 
+import javax.swing.SwingUtilities;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,13 +43,13 @@ public class Main {
         Files.createDirectories(pastaDados);
         EstoqueFacade estoque = new EstoqueFacade(new EstoqueEmArquivo(arquivoEstoque),
                 new ReposicaoAteNivelAlvo(2),
-                new AlertaConsole(System.out),
+                new AlertaConsole(),
                 new AlertaLogAdapter(loggerDeAlertas(pastaDados.resolve("alertas.log"))));
 
         if (Arrays.asList(args).contains("--demo")) {
             new DemonstracaoEstoque(estoque, System.out).executar();
         } else {
-            new MenuConsole(estoque, System.in, System.out).executar();
+            SwingUtilities.invokeLater(() -> new MenuConsole(estoque).executar());
         }
     }
 
